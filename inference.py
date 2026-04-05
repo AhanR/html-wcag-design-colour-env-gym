@@ -5,7 +5,7 @@ MANDATORY env vars:
     API_BASE_URL        The OpenAI-compatible LLM endpoint.
     MODEL_NAME          Model identifier.
     HF_TOKEN / API_KEY  API key.
-    IMAGE_NAME          Docker image name for the environment server.
+    LOCAL_IMAGE_NAME          Docker image name for the environment server.
 
 Optional:
     HTML_DESIGN_AGENT_TASK   Run a single task instead of all three.
@@ -39,11 +39,11 @@ from html_design_agent.client import HtmlDesignAgentEnv
 # Configuration
 # ---------------------------------------------------------------------------
 
-IMAGE_NAME   = os.getenv("IMAGE_NAME", "openenv-html_design_agent")
-API_KEY      = os.getenv("HF_TOKEN") or os.getenv("API_KEY", "")
-API_BASE_URL = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
-MODEL_NAME   = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
-BENCHMARK    = os.getenv("HTML_DESIGN_AGENT_BENCHMARK", "html_design_agent_v1")
+LOCAL_IMAGE_NAME = os.getenv("LOCAL_IMAGE_NAME", "openenv-html_design_agent")
+API_KEY            = os.getenv("HF_TOKEN") or os.getenv("API_KEY", "")
+API_BASE_URL       = os.getenv("API_BASE_URL", "https://router.huggingface.co/v1")
+MODEL_NAME         = os.getenv("MODEL_NAME", "Qwen/Qwen2.5-72B-Instruct")
+BENCHMARK          = os.getenv("HTML_DESIGN_AGENT_BENCHMARK", "html_design_agent_v1")
 
 ALL_TASKS    = ["level1_accessibility", "level2_spacing", "level3_contrast"]
 SINGLE_TASK  = os.getenv("HTML_DESIGN_AGENT_TASK", "")  # leave blank to run all 3
@@ -261,7 +261,7 @@ async def main() -> None:
     for task_id in tasks:
         os.environ["HTML_DESIGN_AGENT_TASK"] = task_id
 
-        env = await HtmlDesignAgentEnv.from_docker_image(IMAGE_NAME)
+        env = await HtmlDesignAgentEnv.from_docker_image(LOCAL_IMAGE_NAME)
         try:
             score = await run_episode(client, env, task_id)
             scores.append(score)
